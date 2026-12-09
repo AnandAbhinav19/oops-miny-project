@@ -1,0 +1,11 @@
+const mongoose = require('mongoose');
+
+const connectionSchema = new mongoose.Schema({
+  requester: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+  recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+  status: { type: String, enum: ['pending', 'accepted', 'declined'], default: 'pending' },
+}, { timestamps: true });
+
+connectionSchema.index({ requester: 1, recipient: 1 }, { unique: true });
+
+module.exports = mongoose.models.Connection || mongoose.model('Connection', connectionSchema);
