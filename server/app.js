@@ -6,6 +6,8 @@ const authRoutes = require('./routes/auth');
 const profileRoutes = require('./routes/profile');
 const studentRoutes = require('./routes/students');
 const teamRoutes = require('./routes/teams');
+const connectionRoutes = require('./routes/connections');
+const notificationRoutes = require('./routes/notifications');
 
 const app = express();
 
@@ -19,6 +21,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api', studentRoutes);
 app.use('/api/teams', teamRoutes);
+app.use('/api/connections', connectionRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'This API route does not exist.' }));
 app.use((error, _req, res, _next) => {

@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const { Connection, Student } = require('../models');
+const Notification = require('../models/Notification');
 const { requireAuth } = require('../middleware/authenticate');
 const { cleanText, publicStudent } = require('../utils/profile');
 
@@ -63,16 +64,28 @@ router.post('/students/:id/connect', requireAuth, async (req, res, next) => {
     if (req.params.id === req.studentId) return res.status(400).json({ error: 'You cannot connect with yourself.' });
     const recipient = await Student.findById(req.params.id).select('_id');
     if (!recipient) return res.status(404).json({ error: 'Student not found.' });
-    const request = await Connection.findOneAndUpdate(
-      { requester: req.studentId, recipient: recipient._id },
-      { $setOnInsert: { status: 'pending' } },
-      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
-    );
-    return res.status(201).json({ status: request.status });
-  } catch (error) {
-    if (error.code === 11000) return res.status(200).json({ status: 'pending' });
-    return next(error);
-  }
+    let request = await Connection.findOne({ requester: req.studentId, recipient: recipient._id });
+    if (request && request.status !== 'declined') return res.json({ status: request.status });
+    if (request) {
+      request.status = 'pending';
+      await request.save();
+    } else {
+      try {
+        request = await Connection.create({ requester: req.studentId, recipient: recipient._id, status: 'pending' });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        request = await Connection.findOne({ requester: req.studentId, recipient: recipient._id });
+        return res.json({ status: request.status });
+      }
+    }
+    const requester = await Student.findById(req.studentId).select('name');
+    await Notification.create({
+      recipient: recipient._id, actor: req.studentId, connection: request._id,
+      type: 'connection_request', title: 'New connection request',
+      message: `${requester?.name || 'A student'} sent you a connection request.`,
+    });
+    return res.status(201).json({ status: 'pending' });
+  } catch (error) { return next(error); }
 });
 
 router.get('/connections/sent', requireAuth, async (req, res, next) => {
