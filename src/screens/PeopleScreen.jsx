@@ -19,7 +19,7 @@ const FILTER_TERMS = {
 export default function PeopleScreen({ savedOnly = false }) {
   const router = useRouter();
   const { user } = useSession();
-  const { students, savedIds, requestedIds, toggleSaved, sendConnection, isLoading, error } = useCommunity();
+  const { students, savedIds, connectionStatuses, toggleSaved, sendConnection, isLoading, error } = useCommunity();
   const [activeFilter, setActiveFilter] = useState('All skills');
   const [query, setQuery] = useState('');
   const title = savedOnly ? 'Your saved people' : 'People to meet';
@@ -103,7 +103,7 @@ export default function PeopleScreen({ savedOnly = false }) {
                   student={student}
                   saved={savedIds.includes(student.id)}
                   onSave={() => toggleSaved(student)}
-                  requested={requestedIds.includes(student.id)}
+                  connectionStatus={connectionStatuses[student.id] || 'none'}
                   onConnect={() => sendConnection(student)}
                 />
               ))}

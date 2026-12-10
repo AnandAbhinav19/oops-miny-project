@@ -27,6 +27,17 @@
       "expo-secure-store",
       "expo-router",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8849fb88-2e0c-48a8-a770-e2bda1c000aa"
+      }
+    },
+    "owner": "7007"
   }
 }

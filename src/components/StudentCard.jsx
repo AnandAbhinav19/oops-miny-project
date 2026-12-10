@@ -2,7 +2,11 @@ import { Pressable, Text, View } from 'react-native';
 import { styles } from '../theme/styles';
 import { SkillTag } from './Primitives';
 
-export default function StudentCard({ student, saved, onSave, onConnect, requested }) {
+export default function StudentCard({ student, saved, onSave, onConnect, connectionStatus = 'none' }) {
+  const requested = connectionStatus === 'pending';
+  const connected = connectionStatus === 'accepted';
+  const disabled = requested || connected;
+  const actionLabel = connected ? 'Connected ✓' : requested ? 'Request sent ✓' : connectionStatus === 'declined' ? 'Send again' : 'Say hello';
   return (
     <View style={styles.studentCard}>
       <View style={styles.studentTopRow}>
@@ -24,9 +28,9 @@ export default function StudentCard({ student, saved, onSave, onConnect, request
         <Text style={styles.lookingForLabel}>HOPING TO FIND</Text>
         <Text style={styles.lookingForText}>{student.lookingFor || 'A good project to join'}</Text>
       </View>
-      <Pressable style={[styles.connectButton, requested && styles.connectButtonDone]} onPress={onConnect} disabled={requested}>
-        <Text style={[styles.connectButtonText, requested && styles.connectButtonTextDone]}>{requested ? 'Request sent ✓' : 'Say hello'}</Text>
-        {!requested ? <Text style={styles.connectArrow}>↗</Text> : null}
+      <Pressable style={[styles.connectButton, disabled && styles.connectButtonDone]} onPress={onConnect} disabled={disabled}>
+        <Text style={[styles.connectButtonText, disabled && styles.connectButtonTextDone]}>{actionLabel}</Text>
+        {!disabled ? <Text style={styles.connectArrow}>↗</Text> : null}
       </Pressable>
     </View>
   );
